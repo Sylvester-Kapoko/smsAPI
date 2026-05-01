@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SMS Test UI</title>
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 500px;
+      margin: 40px auto;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      cursor: pointer;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Send SMS</h2>
+
+  <label>Phone Number</label>
+  <input id="to" placeholder="254712345678" />
+
+  <label>Message</label>
+  <textarea id="message" rows="4" placeholder="Your message"></textarea>
+
+  <button onclick="sendSMS()">Send SMS</button>
+
+  <pre id="response"></pre>
+
+  <script>
+    async function sendSMS() {
+      const to = document.getElementById("to").value;
+      const message = document.getElementById("message").value;
+
+      const resBox = document.getElementById("response");
+      resBox.textContent = "Sending...";
+
+      try {
+        const res = await fetch("http://localhost:8080/api/sms/send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            to: to,
+            message: message
+          })
+        });
+
+        const data = await res.json();
+        resBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        resBox.textContent = "Error: " + err.message;
+      }
+    }
+
+
+    // this is the second addution the form
+    document.getElementById('smsForm').addEventListener('submit', async (e) => {
+	        e.preventDefault()
+	        const formData = new FormData(e.target)
+	        
+	        const res = await fetch('/api/sms/send', {
+			        method: 'POST',
+			        headers: { 'Content-Type': 'application/json' },
+			        body: JSON.stringify({
+					            to: formData.get('phone'),
+					            message: formData.get('message')
+					        })
+			    })
+	        
+	        const data = await res.json()
+	        document.getElementById('result').textContent = 
+		            data.status === "success" 
+	                ? "✅ " + data.message 
+	                : "❌ Failed to send"
+    })
+  </script>
+
+</body>
+</html>

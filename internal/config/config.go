@@ -13,6 +13,15 @@ type Config struct {
 }
 
 
+// ==================== Feature Flags ====================
+
+// BulkSMS_enabled returns whether the Bulk SMS feature is active
+func BulkSMS_enabled() bool {
+    val := os.Getenv("FEATURE_BULK_SMS")
+    return val == "true" || val == "1"
+}
+
+
 func Load() Config {
 	godotenv.Load()
 	return Config{
